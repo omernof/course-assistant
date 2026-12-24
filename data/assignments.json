@@ -1,4 +1,14 @@
 [
-  {"course": "AI-Driven Programming", "title": "MCP Exercise",
-   "due": "2027-01-05", "weight": 15}
+  {
+    "course": "AI-Driven Programming",
+    "title": "MCP Exercise",
+    "due": "2027-01-05",
+    "weight": 15
+  },
+  {
+    "course": "Linear Algebra",
+    "title": "HW1",
+    "due": "2027-01-12",
+    "weight": 10
+  }
 ]
