@@ -76,7 +76,8 @@ def get_upcoming_deadlines(days: int) -> list | str:
 def add_course(name: str, lecturer: str, credits: int) -> str:
     """Adds a new course to the course list.
     Use it only when the user explicitly asks to add a new course.
-    Returns a confirmation, or an error message if the input is not valid."""
+    Returns a confirmation, or an error message if the input is not valid
+    or the course already exists."""
     name = name.strip()
     if not name:
         return "Error: course name can't be empty."
@@ -84,6 +85,9 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
         return "Error: credits must be a positive number."
 
     courses = _load(COURSES_FILE)
+    for c in courses:
+        if c["name"].strip().lower() == name.lower():
+            return f"Error: the course '{c['name']}' already exists. Nothing was added."
     courses.append({"name": name, "lecturer": lecturer, "credits": credits})
     _save(COURSES_FILE, courses)
     return f"Course '{name}' was added (lecturer: {lecturer}, credits: {credits})."
@@ -91,11 +95,15 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
 
 @tool
 def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> str:
-    """Adds a new assignment to a course.
+    """Adds a new assignment to an existing course.
     Use it when the user asks to add an assignment / homework / exercise.
     due_date must be in YYYY-MM-DD format (if the user didn't give a year, check
-    get_today first). Use the course name exactly as it appears in get_courses.
+    get_today first). course_name must exactly match an existing course name,
+    so call get_courses first if you are not sure about the name.
     Returns a confirmation or an error message."""
+    if course_name not in _course_names():
+        return (f"Error: there is no course named '{course_name}'. "
+                f"The assignment was NOT added. Existing courses: {_course_names()}")
     try:
         datetime.strptime(due_date, "%Y-%m-%d")
     except ValueError:
@@ -113,7 +121,9 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> 
 def add_note(course_name: str, note: str) -> str:
     """Saves a free text note on a course (for example "the exam is open book").
     Use it when the user wants to remember something about a course that is
-    not an assignment."""
+    not an assignment. course_name must exactly match an existing course name."""
+    if course_name not in _course_names():
+        return f"Error: there is no course named '{course_name}'. Existing courses: {_course_names()}"
     notes = _load(NOTES_FILE)
     notes.append({"course": course_name, "note": note, "created": datetime.now().isoformat(timespec="seconds")})
     _save(NOTES_FILE, notes)
