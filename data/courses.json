@@ -13,5 +13,10 @@
     "name": "Linear Algebra",
     "lecturer": "Dr. Levi",
     "credits": 4
+  },
+  {
+    "name": "אתיקה",
+    "lecturer": "ד״ר דוד שטטר",
+    "credits": 2
   }
 ]

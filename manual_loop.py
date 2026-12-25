@@ -41,10 +41,11 @@ TOOLS = [
 ]
 
 # tool name -> the python function that runs it
+# (.func because since stage 3 the functions in tools.py are wrapped with @tool)
 TOOL_FUNCTIONS = {
-    "get_today": tools.get_today,
-    "get_courses": tools.get_courses,
-    "get_assignments": tools.get_assignments,
+    "get_today": tools.get_today.func,
+    "get_courses": tools.get_courses.func,
+    "get_assignments": tools.get_assignments.func,
 }
 
 
