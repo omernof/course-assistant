@@ -48,6 +48,12 @@ STAGE3_REQUESTS = [
     "מה צריך להגיש בחודש הקרוב?",
 ]
 
+# two separate agent.invoke calls, each one with a single message
+STAGE6_REQUESTS = [
+    "מה המטלות בקורס AI-Driven Programming?",
+    "ומתי צריך להגיש את הראשונה?",
+]
+
 
 def check_files() -> tuple[bool, bool]:
     """Looks at the JSON files: is there a duplicate course? an assignment of a course that doesn't exist?"""
@@ -97,6 +103,8 @@ if __name__ == "__main__":
                 print(f"  files: duplicate course={duplicate}, orphan assignment={orphan}")
     elif len(sys.argv) > 1 and sys.argv[1] == "--stage3":
         questions = STAGE3_REQUESTS
+    elif len(sys.argv) > 1 and sys.argv[1] == "--stage6":
+        questions = STAGE6_REQUESTS
     elif len(sys.argv) > 1:
         questions = sys.argv[1:]
     else:
