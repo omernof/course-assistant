@@ -2,12 +2,14 @@ import json
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from langchain.tools import tool
+from mcp.server import MCPServer
 
 DATA_DIR = Path(__file__).parent / "data"
 COURSES_FILE = DATA_DIR / "courses.json"
 ASSIGNMENTS_FILE = DATA_DIR / "assignments.json"
 NOTES_FILE = DATA_DIR / "notes.json"
+
+mcp = MCPServer("courses")
 
 
 def _load(path: Path) -> list:
@@ -27,7 +29,7 @@ def _course_names() -> list[str]:
     return [c["name"] for c in _load(COURSES_FILE)]
 
 
-@tool
+@mcp.tool()
 def get_today() -> str:
     """Returns today's date in YYYY-MM-DD format.
     Use this whenever the user mentions a date without a year (like "15.1"),
@@ -36,7 +38,7 @@ def get_today() -> str:
     return date.today().isoformat()
 
 
-@tool
+@mcp.tool()
 def get_courses() -> list:
     """Returns the list of all courses the student is taking
     (name, lecturer, credits).
@@ -45,7 +47,7 @@ def get_courses() -> list:
     return _load(COURSES_FILE)
 
 
-@tool
+@mcp.tool()
 def get_assignments(course_name: str) -> list | str:
     """Returns all assignments of one course, with due dates and weights.
     Use it when the user asks about the assignments or deadlines of a specific course.
@@ -55,7 +57,7 @@ def get_assignments(course_name: str) -> list | str:
     return [a for a in _load(ASSIGNMENTS_FILE) if a["course"] == course_name]
 
 
-@tool
+@mcp.tool()
 def get_upcoming_deadlines(days: int) -> list | str:
     """Returns the assignments (from all courses) that are due between today
     and `days` days from today, sorted by due date.
@@ -72,7 +74,7 @@ def get_upcoming_deadlines(days: int) -> list | str:
     return sorted(upcoming, key=lambda a: a["due"])
 
 
-@tool
+@mcp.tool()
 def add_course(name: str, lecturer: str, credits: int) -> str:
     """Adds a new course to the course list.
     Use it only when the user explicitly asks to add a new course.
@@ -93,7 +95,7 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
     return f"Course '{name}' was added (lecturer: {lecturer}, credits: {credits})."
 
 
-@tool
+@mcp.tool()
 def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> str:
     """Adds a new assignment to an existing course.
     Use it when the user asks to add an assignment / homework / exercise.
@@ -117,7 +119,7 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> 
     return f"Assignment '{title}' was added to '{course_name}', due {due_date}, weight {weight}%."
 
 
-@tool
+@mcp.tool()
 def add_note(course_name: str, note: str) -> str:
     """Saves a free text note on a course (for example "the exam is open book").
     Use it when the user wants to remember something about a course that is
@@ -131,15 +133,5 @@ def add_note(course_name: str, note: str) -> str:
 
 
 if __name__ == "__main__":
-    # quick manual check, without any LLM
-    # (since stage 3 the functions are wrapped with @tool, so they are called with .invoke)
-    print("today:", get_today.invoke({}))
-    print(add_course.invoke({"name": "Linear Algebra", "lecturer": "Dr. Levi", "credits": 4}))
-    print("courses:", get_courses.invoke({}))
-    print("AI-Driven Programming:", get_assignments.invoke({"course_name": "AI-Driven Programming"}))
-    print("Operating Systems:", get_assignments.invoke({"course_name": "Operating Systems"}))
-    print(add_assignment.invoke({"course_name": "Linear Algebra", "title": "HW1", "due_date": "15.1", "weight": 10}))
-    print(add_assignment.invoke({"course_name": "Linear Algebra", "title": "HW1", "due_date": "2027-01-12", "weight": 10}))
-    print("Linear Algebra:", get_assignments.invoke({"course_name": "Linear Algebra"}))
-    print("next 30 days:", get_upcoming_deadlines.invoke({"days": 30}))
-    print(add_note.invoke({"course_name": "Linear Algebra", "note": "the exam is open book"}))
+    print("courses MCP server listening on http://localhost:8001/mcp")
+    mcp.run("streamable-http", host="localhost", port=8001)

@@ -7,7 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-import tools
+import mcp_server as tools
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -20,10 +20,9 @@ with tempfile.TemporaryDirectory() as tmp:
     tools.NOTES_FILE = tmp_data / "notes.json"
 
     print("request 4 - add_course('אתיקה') again:")
-    print("  ", tools.add_course.invoke({"name": "אתיקה", "lecturer": "ד״ר דוד שטטר", "credits": 2}))
+    print("  ", tools.add_course("אתיקה", "ד״ר דוד שטטר", 2))
     print("request 5 - add_assignment to 'מערכות הפעלה':")
-    print("  ", tools.add_assignment.invoke({"course_name": "מערכות הפעלה", "title": "תרגיל 1",
-                                             "due_date": "2027-01-20", "weight": 5}))
+    print("  ", tools.add_assignment("מערכות הפעלה", "תרגיל 1", "2027-01-20", 5))
 
     print("\ncourses.json now:")
     for c in json.loads(tools.COURSES_FILE.read_text(encoding="utf-8")):
