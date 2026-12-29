@@ -42,10 +42,17 @@ async def run(session: ClientSession, tools: list, question: str) -> str:
             result = await session.call_tool(block.name, block.input)
             print(f"    tool: {block.name}({block.input})")
             print(f"    result.content: {result.content}")
+
+            # a list comes back as one content block per item, and an empty result can come
+            # back with no blocks at all - so pass on every block, not only content[0]
+            texts = [c.text for c in result.content if c.type == "text"]
+            output = "\n".join(texts) if texts else "(the tool returned no results)"
+            print(f"    sent to the LLM: {output!r}")
             results.append({
                 "type": "tool_result",
                 "tool_use_id": block.id,
-                "content": result.content[0].text,
+                "content": output,
+                "is_error": bool(result.is_error),
             })
         messages.append({"role": "user", "content": results})
 
