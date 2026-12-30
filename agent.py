@@ -1,5 +1,7 @@
 """The LangChain agent from part 1, but the tools now come from the MCP server.
-Run the server first in another terminal: python mcp_server.py"""
+Run the server first in another terminal: python mcp_server.py
+    python agent.py            chat with memory, until exit
+    python agent.py --stage4   the six requests of stage 4, each in a new conversation"""
 import asyncio
 import json
 import sys
@@ -72,19 +74,50 @@ async def ask(agent, question: str) -> list[str]:
     return called
 
 
-async def main() -> None:
-    questions = sys.argv[1:] or STAGE4_REQUESTS
+async def chat(agent) -> None:
+    """A chat: every request is sent together with all the messages before it.
+    MCP keeps nothing between calls, so the history lives here, in the client."""
+    messages = []
+    print("Course assistant. Type a request, or exit to quit.")
+    while True:
+        try:
+            question = input("\n> ").strip()
+        except EOFError:
+            break
+        if question.lower() == "exit":
+            break
+        if not question:
+            continue
 
+        messages.append({"role": "user", "content": question})
+        print(f"  messages sent to the agent: {len(messages)}")
+        result = await agent.ainvoke({"messages": messages})
+
+        # keep everything the agent added (tool calls, tool results, the answer)
+        # so the next request sees the whole conversation
+        new_messages = result["messages"][len(messages):]
+        for msg in new_messages:
+            if msg.type == "ai":
+                for call in msg.tool_calls:
+                    print(f"  tool: {call['name']}({call['args']})")
+        messages = result["messages"]
+        print("answer:", messages[-1].text)
+
+
+async def main() -> None:
     async with MCPAdapter(SERVER_URL) as adapter:
         tools = await adapter.list_tools()
-        print("tools from the server:", [t.name for t in tools])
         agent = build_agent(tools)
 
-        for q in questions:
-            await ask(agent, q)
-
-    duplicate, orphan = check_files()
-    print(f"\nfiles: duplicate course={duplicate}, orphan assignment={orphan}")
+        if sys.argv[1:] == ["--stage4"]:
+            # stage 4: the six requests, each one in a new conversation
+            print("tools from the server:", [t.name for t in tools])
+            for q in STAGE4_REQUESTS:
+                await ask(agent, q)
+            duplicate, orphan = check_files()
+            print(f"\nfiles: duplicate course={duplicate}, orphan assignment={orphan}")
+        else:
+            await chat(agent)
 
 
 if __name__ == "__main__":
