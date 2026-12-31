@@ -1,5 +1,5 @@
 """The LangChain agent from part 1, but the tools now come from the MCP server.
-Run the server first in another terminal: python mcp_server.py
+The agent starts the server by itself over stdio, there is no need to run it first.
     python agent.py            chat with memory, until exit
     python agent.py --stage4   the six requests of stage 4, each in a new conversation"""
 import asyncio
@@ -16,8 +16,18 @@ load_dotenv()
 sys.stdout.reconfigure(encoding="utf-8")
 
 MODEL = "claude-opus-5-5"
-SERVER_URL = "http://localhost:8001/mcp"
 DATA_DIR = Path(__file__).parent / "data"
+
+# stdio: the adapter runs "python mcp_server.py stdio" as a child process and talks
+# to it over stdin/stdout. sys.executable is the python of the venv we are running in
+SERVER_CONFIG = {
+    "mcpServers": {
+        "courses": {
+            "command": sys.executable,
+            "args": [str(Path(__file__).parent / "mcp_server.py"), "stdio"],
+        }
+    }
+}
 
 SYSTEM_PROMPT = """You are a course assistant for a university student.
 You help them manage their courses, assignments and notes using the tools you have.
@@ -105,7 +115,7 @@ async def chat(agent) -> None:
 
 
 async def main() -> None:
-    async with MCPAdapter(SERVER_URL) as adapter:
+    async with MCPAdapter(SERVER_CONFIG) as adapter:
         tools = await adapter.list_tools()
         agent = build_agent(tools)
 

@@ -1,4 +1,5 @@
 import json
+import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -133,5 +134,11 @@ def add_note(course_name: str, note: str) -> str:
 
 
 if __name__ == "__main__":
-    print("courses MCP server listening on http://localhost:8001/mcp")
-    mcp.run("streamable-http", host="localhost", port=8001)
+    # python mcp_server.py stdio  -> the client starts the server and talks to it over stdin/stdout
+    # python mcp_server.py        -> streamable-http on localhost:8001, like before
+    if len(sys.argv) > 1 and sys.argv[1] == "stdio":
+        # no print here: in stdio, stdout is the protocol channel itself
+        mcp.run("stdio")
+    else:
+        print("courses MCP server listening on http://localhost:8001/mcp")
+        mcp.run("streamable-http", host="localhost", port=8001)
