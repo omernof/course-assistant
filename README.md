@@ -104,5 +104,6 @@ python bug_demo.py
 | `data/notes.json` | נוצר על ידי `add_note`, לא נכנס ל-git |
 | `screenshots/` | צילום הבאג משלב 3, ובקשת האישור והתשובה מ-Claude Desktop |
 | `submission.pdf` | דף ההגשה של חלק 1 |
+| `submission2.pdf` | דף ההגשה של חלק 2 |
 
 את קבצי הנתונים לא עורכים ביד, כל שינוי עובר דרך הכלים.
